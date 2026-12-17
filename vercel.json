@@ -2,7 +2,6 @@
   "version": 2,
   "functions": {
     "api/check.py": {
-      "runtime": "@vercel/python@3.12",
       "maxDuration": 60,
       "memory": 1024
     }

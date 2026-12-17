@@ -241,26 +241,24 @@ def check_card(card_number, exp_month, exp_year, cvc, email='carterloius@hotmail
 
 
 # =========================
-# 🚀 FLASK APP (multi-route safe)
+# 🚀 FLASK APP
 # =========================
 app = Flask(__name__)
 
 
-@app.route('/', methods=['GET'])
-@app.route('/api/index', methods=['GET'])
-@app.route('/api/index/', methods=['GET'])
+@app.route('/api', methods=['GET'])
+@app.route('/api/', methods=['GET'])
 def home():
     return jsonify({
         'status': 'ok',
         'endpoints': {
-            'GET': '/check?chk=CC|MM|YY|CVV',
-            'POST': '/check  {"card":"CC|MM|YY|CVV"}'
+            'GET': '/api/check?chk=CC|MM|YY|CVV',
+            'POST': '/api/check  {"card":"CC|MM|YY|CVV"}'
         }
     })
 
 
-@app.route('/check', methods=['GET', 'POST'])
-@app.route('/api/index/check', methods=['GET', 'POST'])
+@app.route('/api/check', methods=['GET', 'POST'])
 def check():
     if request.method == 'GET':
         card_str = request.args.get('chk', '')
@@ -279,7 +277,7 @@ def check():
         return jsonify({
             'status': 'error',
             'message': 'Invalid format. Use CC|MM|YY|CVV',
-            'example': '/check?chk=5154620035479854|06|2035|559'
+            'example': '/api/check?chk=5154620035479854|06|2035|559'
         }), 400
 
     result = check_card(parts[0], parts[1], parts[2], parts[3], email)

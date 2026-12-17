@@ -1,2 +1,1 @@
-flask
-curl_cffi
+curl_cffi==0.7.4

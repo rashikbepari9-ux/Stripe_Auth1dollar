@@ -241,26 +241,27 @@ def check_card(card_number, exp_month, exp_year, cvc, email='carterloius@hotmail
 
 
 # =========================
-# 🚀 FLASK APP (Vercel entrypoint)
+# 🚀 FLASK APP (multi-route safe)
 # =========================
 app = Flask(__name__)
 
 
 @app.route('/', methods=['GET'])
+@app.route('/api/index', methods=['GET'])
+@app.route('/api/index/', methods=['GET'])
 def home():
     return jsonify({
         'status': 'ok',
         'endpoints': {
-            'GET': '/check?chk=CC|MM|YY|CVV&email=optional@mail.com',
-            'POST': '/check  with JSON {"card": "CC|MM|YY|CVV", "email": "optional"}'
+            'GET': '/check?chk=CC|MM|YY|CVV',
+            'POST': '/check  {"card":"CC|MM|YY|CVV"}'
         }
     })
 
 
 @app.route('/check', methods=['GET', 'POST'])
+@app.route('/api/index/check', methods=['GET', 'POST'])
 def check():
-    # GET:  /check?chk=CC|MM|YY|CVV
-    # POST: {"card": "CC|MM|YY|CVV"}
     if request.method == 'GET':
         card_str = request.args.get('chk', '')
         email = request.args.get('email', 'carterloius@hotmail.com')
@@ -269,7 +270,7 @@ def check():
         card_str = data.get('card', '')
         email = data.get('email', 'carterloius@hotmail.com')
 
-    # handle space separator too: "cc mm yy cvv"
+    # space separator support
     if '|' not in card_str and ' ' in card_str:
         card_str = '|'.join(card_str.split())
 

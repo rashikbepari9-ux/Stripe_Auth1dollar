@@ -34,7 +34,7 @@ HEADERS = {
 def parse_card(text):
     parts = [p.strip() for p in text.split('|')]
     if len(parts) != 4:
-        raise ValueError('format must be CC|MM|YY|CVC')
+        raise ValueError('format must be CC|MM|YY|CVV')
     number, month, year, cvc = (re.sub(r'\D', '', p) for p in parts)
     if not 12 <= len(number) <= 19:
         raise ValueError('card number must be 12-19 digits')
@@ -43,7 +43,7 @@ def parse_card(text):
     if not year:
         raise ValueError('expiry year required')
     if not 3 <= len(cvc) <= 4:
-        raise ValueError('CVC must be 3-4 digits')
+        raise ValueError('CVV must be 3-4 digits')
     return {
         'number': number,
         'exp_month': f'{int(month):02d}',
@@ -250,19 +250,36 @@ app = Flask(__name__)
 def home():
     return jsonify({
         'status': 'ok',
-        'usage': 'POST /api/index or / with JSON {"card": "CC|MM|YY|CVC", "email": "optional"}'
+        'endpoints': {
+            'GET': '/check?chk=CC|MM|YY|CVV&email=optional@mail.com',
+            'POST': '/check  with JSON {"card": "CC|MM|YY|CVV", "email": "optional"}'
+        }
     })
 
 
-@app.route('/check', methods=['POST'])
+@app.route('/check', methods=['GET', 'POST'])
 def check():
-    data = request.get_json(silent=True) or {}
-    card_str = data.get('card', '')
-    email = data.get('email', 'carterloius@hotmail.com')
+    # GET:  /check?chk=CC|MM|YY|CVV
+    # POST: {"card": "CC|MM|YY|CVV"}
+    if request.method == 'GET':
+        card_str = request.args.get('chk', '')
+        email = request.args.get('email', 'carterloius@hotmail.com')
+    else:
+        data = request.get_json(silent=True) or {}
+        card_str = data.get('card', '')
+        email = data.get('email', 'carterloius@hotmail.com')
+
+    # handle space separator too: "cc mm yy cvv"
+    if '|' not in card_str and ' ' in card_str:
+        card_str = '|'.join(card_str.split())
 
     parts = card_str.split('|')
     if len(parts) < 4:
-        return jsonify({'status': 'error', 'message': 'Invalid format. Use CC|MM|YY|CVC'}), 400
+        return jsonify({
+            'status': 'error',
+            'message': 'Invalid format. Use CC|MM|YY|CVV',
+            'example': '/check?chk=5154620035479854|06|2035|559'
+        }), 400
 
     result = check_card(parts[0], parts[1], parts[2], parts[3], email)
     return jsonify(result)
